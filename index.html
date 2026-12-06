@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b32">
+<title>Compromisso | Com as pessoas. Sempre.</title>
+<style>
+:root{--green:#173b32;--green2:#245746;--bg:#f4f6f4;--card:#fff;--text:#1c2924;--muted:#68756f;--line:#dfe6e1;--gold:#d7a84b;--red:#a33b35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:#fff;padding:22px 18px 18px;padding-top:calc(22px + env(safe-area-inset-top));}
+header h1{margin:0;font-size:23px;letter-spacing:.4px}header p{margin:5px 0 0;color:#d6e5dd;font-size:13px}
+main{max-width:850px;margin:auto;padding:16px 14px 40px}
+nav{display:flex;gap:8px;overflow:auto;padding:0 0 14px}
+button,.tab{border:0;border-radius:12px;padding:12px 14px;font-weight:650;background:#e4ebe6;color:var(--green);font-size:14px;cursor:pointer}
+.tab.active,.primary{background:var(--green);color:white}
+button.secondary{background:#e9efeb;color:var(--green)}button.danger{background:#f8e9e7;color:var(--red)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #173b3208}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat strong{display:block;font-size:26px;color:var(--green)}.stat span{color:var(--muted);font-size:12px}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+label{font-size:12px;font-weight:700;color:#4f5e56}
+input,select,textarea{width:100%;border:1px solid #d5ded8;border-radius:10px;padding:12px;background:#fff;color:var(--text);font:16px inherit;min-height:44px}
+textarea{min-height:82px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.listitem{padding:13px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+.listitem strong{display:block}.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3ef;color:var(--green);font-size:11px;font-weight:700;margin:4px 4px 0 0}
+.pill.warn{background:#fff2dc;color:#81520c}.pill.done{background:#e4f3e8;color:#23623a}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.search{margin-bottom:12px}.empty{padding:20px;text-align:center;color:var(--muted)}
+.smallbtn{padding:8px 10px;font-size:12px}
+footer{padding:15px 3px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.grid .full{grid-column:1/-1}nav button{white-space:nowrap}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>COMPROMISSO</h1><p>Com as pessoas. Sempre.</p></header>
+<main>
+<nav>
+<button class="tab active" data-tab="home">Início</button>
+<button class="tab" data-tab="people">Pessoas</button>
+<button class="tab" data-tab="form">Novo cadastro</button>
+<button class="tab" data-tab="agenda">Agenda</button>
+<button class="tab" data-tab="backup">Backup</button>
+</nav>
+
+<section id="home" class="panel active">
+<div class="stats">
+<div class="card stat"><strong id="totalPeople">0</strong><span>Pessoas cadastradas</span></div>
+<div class="card stat"><strong id="pendingCount">0</strong><span>Demandas pendentes</span></div>
+<div class="card stat"><strong id="todayBirthdays">0</strong><span>Aniversários hoje</span></div>
+<div class="card stat"><strong id="returnCount">0</strong><span>Retornos previstos</span></div>
+</div>
+<div class="card"><h2>Próximos aniversários</h2><div id="birthdayPreview" class="muted">Nenhum aniversário cadastrado.</div></div>
+<div class="card"><h2>Demandas que precisam de atenção</h2><div id="pendingPreview" class="muted">Nenhuma demanda pendente.</div></div>
+<div class="card"><h2>Compromisso com cada pessoa</h2><p class="muted">Registre a solicitação, anote as providências e acompanhe até dar um retorno. Os dados ficam armazenados neste aparelho.</p></div>
+</section>
+
+<section id="people" class="panel">
+<div class="card"><h2>Pessoas cadastradas</h2><input id="searchPeople" class="search" placeholder="Buscar por nome, comunidade, telefone ou demanda..."><div id="peopleList"></div></div>
+</section>
+
+<section id="form" class="panel">
+<div class="card">
+<h2 id="formTitle">Cadastrar pessoa</h2>
+<form id="personForm">
+<input type="hidden" id="personId">
+<div class="grid">
+<div class="field full"><label for="name">Nome completo *</label><input id="name" required autocomplete="name"></div>
+<div class="field"><label for="phone">Telefone</label><input id="phone" type="tel" placeholder="(83) 99999-9999"></div>
+<div class="field"><label for="whatsapp">WhatsApp</label><input id="whatsapp" type="tel" placeholder="(83) 99999-9999"></div>
+<div class="field"><label for="birth">Data de nascimento</label><input id="birth" type="date"></div>
+<div class="field"><label for="age">Idade (automática)</label><input id="age" readonly placeholder="Calculada pela data"></div>
+<div class="field full"><label for="address">Endereço</label><input id="address" placeholder="Rua, número ou referência"></div>
+<div class="field"><label for="community">Bairro / comunidade</label><input id="community"></div>
+<div class="field"><label for="zoneType">Zona de moradia</label><select id="zoneType"><option value="">Selecione</option><option>Urbana</option><option>Rural</option></select></div>
+<div class="field"><label for="electoralZone">Zona eleitoral</label><input id="electoralZone" inputmode="numeric"></div>
+<div class="field"><label for="section">Seção eleitoral</label><input id="section" inputmode="numeric"></div>
+<div class="field full"><label for="demand">Demanda / necessidade apresentada</label><textarea id="demand" placeholder="Descreva o que a pessoa precisa. Evite incluir dados sensíveis desnecessários."></textarea></div>
+<div class="field"><label for="status">Situação da demanda</label><select id="status"><option>Pendente</option><option>Em andamento</option><option>Aguardando resposta</option><option>Concluída</option></select></div>
+<div class="field"><label for="returnDate">Data para retorno</label><input id="returnDate" type="date"></div>
+<div class="field full"><label for="history">Histórico / providências tomadas</label><textarea id="history" placeholder="Anote contatos, encaminhamentos e retornos realizados."></textarea></div>
+</div>
+<p class="muted">* Campo obrigatório. Informe à pessoa a finalidade do cadastro e registre apenas dados necessários, com acesso restrito.</p>
+<div class="actions"><button class="primary" type="submit">Salvar cadastro</button><button class="secondary" type="button" id="clearForm">Limpar</button></div>
+</form>
+</div>
+</section>
+
+<section id="agenda" class="panel">
+<div class="card"><h2>Aniversários e retornos</h2><h3>Aniversários próximos</h3><div id="birthdayList"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>Retornos agendados / atrasados</h3><div id="returnList"></div></div>
+<p class="muted">Os lembretes aparecem dentro do aplicativo quando você o abre. Para garantir funcionamento sem internet, esta primeira versão não envia notificações automáticas do iOS quando o aplicativo está fechado. Use a agenda para conferir os avisos diariamente.</p>
+</section>
+
+<section id="backup" class="panel">
+<div class="card"><h2>Backup e proteção dos dados</h2><p class="muted">Exporte regularmente um arquivo de backup e guarde uma cópia segura. Se apagar os dados do navegador ou perder o aparelho sem backup, os registros poderão ser perdidos.</p>
+<div class="actions"><button class="primary" id="exportBtn">Exportar backup</button><button class="secondary" id="importBtn">Importar backup</button><input type="file" id="importFile" accept="application/json,.json" hidden></div>
+<p id="backupMessage" class="muted"></p></div>
+<div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
+</section>
+<footer>COMPROMISSO · Com as pessoas. Sempre.</footer>
+</main>
+<script>
+const DB='compromisso_pessoas_v1', STORE='people';
+let db;
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>{db=r.result;resolve()};r.onerror=()=>reject(r.error)})}
+function all(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function put(p){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(p);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function del(id){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function byId(id){return all().then(a=>a.find(x=>x.id===id))}
+function age(b){if(!b)return '';const d=new Date(b+'T12:00:00'),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a}
+function daysToBirthday(b){if(!b)return 9999;const d=new Date(b+'T12:00:00'),n=new Date();let next=new Date(n.getFullYear(),d.getMonth(),d.getDate());if(next<new Date(n.getFullYear(),n.getMonth(),n.getDate()))next.setFullYear(n.getFullYear()+1);return Math.round((next-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000)}
+function dateBR(s){if(!s)return 'Não informado';return new Date(s+'T12:00:00').toLocaleDateString('pt-BR')}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='people')renderPeople();if(id==='agenda')renderAgenda();if(id==='home')renderHome();window.scrollTo(0,0)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+const fields=['name','phone','whatsapp','birth','address','community','zoneType','electoralZone','section','demand','status','returnDate','history'];
+function resetForm(){document.getElementById('personForm').reset();document.getElementById('personId').value='';document.getElementById('age').value='';document.getElementById('formTitle').textContent='Cadastrar pessoa'}
+document.getElementById('birth').addEventListener('change',e=>document.getElementById('age').value=age(e.target.value));
+document.getElementById('clearForm').onclick=resetForm;
+document.getElementById('personForm').onsubmit=async e=>{e.preventDefault();const id=document.getElementById('personId').value||crypto.randomUUID();const p={id,createdAt:new Date().toISOString()};fields.forEach(k=>p[k]=document.getElementById(k).value.trim());p.age=age(p.birth);if(!p.status)p.status='Pendente';await put(p);resetForm();await refresh();showTab('people');alert('Cadastro salvo neste iPhone.')};
+async function editPerson(id){const p=await byId(id);if(!p)return;document.getElementById('personId').value=p.id;fields.forEach(k=>document.getElementById(k).value=p[k]||'');document.getElementById('age').value=age(p.birth);document.getElementById('formTitle').textContent='Editar cadastro';showTab('form')}
+async function deletePerson(id){if(confirm('Excluir este cadastro? Esta ação não pode ser desfeita.')){await del(id);refresh()}}
+function personCard(p){return `<div class="listitem"><div class="row"><strong>${esc(p.name)}</strong><span class="pill ${p.status==='Concluída'?'done':'warn'}">${esc(p.status||'Pendente')}</span></div><div class="meta">${esc(p.community||'Localidade não informada')} · ${p.age||'Idade não informada'} anos · WhatsApp: ${esc(p.whatsapp||'Não informado')}</div><div class="meta">Zona: ${esc(p.electoralZone||'—')} · Seção: ${esc(p.section||'—')}</div><div class="meta">Demanda: ${esc(p.demand||'Não registrada')}</div><div class="actions"><button class="secondary smallbtn" onclick="editPerson('${p.id}')">Editar</button><button class="secondary smallbtn" onclick="whats('${p.id}')">WhatsApp</button><button class="danger smallbtn" onclick="deletePerson('${p.id}')">Excluir</button></div></div>`}
+async function renderPeople(){const q=document.getElementById('searchPeople').value.toLowerCase();const a=(await all()).filter(p=>[p.name,p.community,p.phone,p.whatsapp,p.demand].join(' ').toLowerCase().includes(q)).sort((x,y)=>x.name.localeCompare(y.name,'pt-BR'));document.getElementById('peopleList').innerHTML=a.length?a.map(personCard).join(''):'<div class="empty">Nenhuma pessoa encontrada.</div>'}
+document.getElementById('searchPeople').oninput=renderPeople;
+async function whats(id){const p=await byId(id);let n=(p.whatsapp||p.phone||'').replace(/\D/g,'');if(!n){alert('Não há número cadastrado.');return}if(n.length===11)n='55'+n;location.href='https://wa.me/'+n}
+async function renderHome(){const a=await all(),pending=a.filter(p=>p.status!=='Concluída'),today=a.filter(p=>p.birth&&daysToBirthday(p.birth)===0);document.getElementById('totalPeople').textContent=a.length;document.getElementById('pendingCount').textContent=pending.length;document.getElementById('todayBirthdays').textContent=today.length;document.getElementById('returnCount').textContent=a.filter(p=>p.returnDate&&p.returnDate<=new Date().toISOString().slice(0,10)&&p.status!=='Concluída').length;
+const upcoming=a.filter(p=>p.birth).sort((x,y)=>daysToBirthday(x.birth)-daysToBirthday(y.birth)).slice(0,5);document.getElementById('birthdayPreview').innerHTML=upcoming.length?upcoming.map(p=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">${dateBR(p.birth)} · ${daysToBirthday(p.birth)===0?'Hoje':`em ${daysToBirthday(p.birth)} dia(s)`}</div></div>`).join(''):'Nenhum aniversário cadastrado.';
+document.getElementById('pendingPreview').innerHTML=pending.slice(0,5).map(p=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">${esc(p.status)} · ${esc(p.demand||'Demanda não descrita')}</div></div>`).join('')||'Nenhuma demanda pendente.'}
+async function renderAgenda(){const a=await all();const b=a.filter(p=>p.birth).sort((x,y)=>daysToBirthday(x.birth)-daysToBirthday(y.birth));document.getElementById('birthdayList').innerHTML=b.length?b.map(p=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">${dateBR(p.birth)} · ${daysToBirthday(p.birth)===0?'Hoje':`em ${daysToBirthday(p.birth)} dia(s)`}</div><span class="pill">${daysToBirthday(p.birth)===0?'Aniversário hoje':'Próximo aniversário'}</span></div>`).join(''):'<div class="empty">Nenhum aniversário cadastrado.</div>';
+const r=a.filter(p=>p.returnDate&&p.status!=='Concluída').sort((x,y)=>x.returnDate.localeCompare(y.returnDate));document.getElementById('returnList').innerHTML=r.length?r.map(p=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">${dateBR(p.returnDate)} · ${esc(p.status)} · ${esc(p.demand||'')}</div></div>`).join(''):'<div class="empty">Nenhum retorno agendado.</div>'}
+async function refresh(){await renderHome();await renderPeople();if(document.getElementById('agenda').classList.contains('active'))await renderAgenda()}
+document.getElementById('exportBtn').onclick=async()=>{const data={app:'Compromisso',version:1,exportedAt:new Date().toISOString(),people:await all()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='backup-compromisso-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);document.getElementById('backupMessage').textContent='Backup exportado. Guarde o arquivo em local seguro.'};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.people))throw Error();if(!confirm('Importar '+data.people.length+' registros? Cadastros com o mesmo identificador serão substituídos.'))return;for(const p of data.people){if(p.id&&p.name)await put(p)}await refresh();document.getElementById('backupMessage').textContent='Backup importado com sucesso.'}catch{alert('Arquivo de backup inválido.')}e.target.value=''};
+(async()=>{await openDB();await refresh()})().catch(()=>alert('Não foi possível abrir o banco local. Use um navegador atualizado.'))
+</script>
+</body></html>
