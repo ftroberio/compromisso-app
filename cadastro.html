@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ficha de Cadastro | COMPROMISSO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0d3b66;color:#123;padding:18px}
+.card{max-width:520px;margin:4vh auto;background:#fff;border-radius:22px;padding:26px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+h1{color:#0d3b66;margin:0 0 4px;font-size:26px}.sub{color:#5a718c;margin:0 0 20px}
+label{display:block;font-weight:700;color:#0d3b66;margin:16px 0 6px}
+input,select,textarea{width:100%;padding:14px;border:1.5px solid #c9d8ea;border-radius:12px;font-size:16px;background:#f7fbff}
+button{width:100%;margin-top:24px;padding:16px;border:0;border-radius:14px;background:#f5b301;color:#0d3b66;font-size:18px;font-weight:800}
+button:disabled{opacity:.6}.msg{margin-top:16px;text-align:center;font-weight:700}
+.footer{text-align:center;color:#cfe2f5;margin-top:16px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🤝 Ficha de Cadastro</h1>
+<p class="sub">Preencha seus dados para a equipe do Roberio Vieira entrar em contato e acompanhar seu pedido.</p>
+<form id="form">
+<label>Nome completo *</label><input id="name" required autocomplete="name">
+<label>WhatsApp (com DDD) *</label><input id="whatsapp" required inputmode="tel" placeholder="83 99999-9999">
+<label>Data de nascimento</label><input id="birth" type="date">
+<label>Endereço</label><input id="address" autocomplete="street-address">
+<label>Bairro ou comunidade</label><input id="community">
+<label>O que você precisa?</label>
+<select id="category"><option>Saúde</option><option>Água</option><option>Estrada</option><option>Iluminação</option><option>Esporte</option><option>Cesta básica</option><option>Documento</option><option selected>Outro</option></select>
+<label>Conte um pouco do seu pedido</label><textarea id="demand" rows="4" placeholder="Escreva aqui o que você precisa"></textarea>
+<button id="btn" type="submit">Enviar ficha</button>
+<p class="msg" id="msg"></p>
+</form>
+</div>
+<p class="footer">COMPROMISSO · Com as pessoas. Sempre.</p>
+<script>
+const sb=window.supabase.createClient('https://qisovuqzxgfvezcwczhe.supabase.co','sb_publishable_gIXPcCfjaWXheD3H-gAJeA_uh8BVFAG');
+document.getElementById('form').addEventListener('submit',async e=>{
+e.preventDefault();const btn=document.getElementById('btn'),msg=document.getElementById('msg');
+btn.disabled=true;btn.textContent='Enviando...';
+const data={id:crypto.randomUUID(),name:document.getElementById('name').value.trim(),
+whatsapp:document.getElementById('whatsapp').value.trim(),phone:document.getElementById('whatsapp').value.trim(),
+birth:document.getElementById('birth').value,address:document.getElementById('address').value.trim(),
+community:document.getElementById('community').value.trim(),category:document.getElementById('category').value,
+demand:document.getElementById('demand').value.trim(),status:'Pendente',priority:'Normal',source:'Ficha pública',
+attendances:[{date:new Date().toLocaleDateString('pt-BR'),text:'Ficha enviada pela própria pessoa.'}]};
+const{error}=await sb.from('registrations').insert({id:data.id,data});
+if(error){msg.textContent='⚠️ Não consegui enviar. Confira a internet e tente de novo.';btn.disabled=false;btn.textContent='Enviar ficha';return}
+document.getElementById('form').innerHTML='<p style="text-align:center;font-size:20px;font-weight:800;color:#0d3b66">✅ Ficha enviada com sucesso!</p><p style="text-align:center;color:#5a718c">Obrigado, '+data.name.split(' ')[0]+'. A equipe do Roberio Vieira vai analisar e entrar em contato pelo seu WhatsApp.</p>';
+});
+</script>
+</body>
+</html>

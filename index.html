@@ -72,6 +72,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <div class="card stat alert"><strong id="lateCount">0</strong><span>Retornos atrasados</span></div>
 <div class="card stat"><strong id="weekBirthdays">0</strong><span>Aniversários em 7 dias</span></div>
 </div>
+<div class="card"><h2>📥 Fichas recebidas</h2><p class="muted">Pessoas que preencheram a ficha pública pelo link. Aceite para entrar no cadastro oficial.</p><div id="fichasList" class="muted">Carregando...</div></div>
 <div class="card"><h2>🔔 Avisos no iPhone</h2><p class="muted">Ative para receber aviso de aniversários e retornos atrasados quando abrir o aplicativo. Para funcionar melhor, adicione o aplicativo à Tela de Início pelo Safari: Compartilhar, depois Adicionar à Tela de Início.</p><div class="actions"><button class="primary" id="notifyBtn">Ativar avisos</button></div><p id="notifyMsg" class="muted"></p></div>
 <div class="card"><h2>⚠️ Retornos atrasados</h2><div id="latePreview" class="muted">Nenhum retorno atrasado. 👏</div></div>
 <div class="card"><h2>🎂 Próximos aniversários</h2><div id="birthdayPreview" class="muted">Nenhum aniversário cadastrado.</div></div>
@@ -139,7 +140,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v4 sincronizado</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v5 fichas</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -163,7 +164,7 @@ async function initAuth(){if(!sb){document.getElementById('loginMsg').textConten
 const{data}=await sb.auth.getSession();currentUser=data.session?data.session.user:null;
 document.getElementById('loginOverlay').style.display=currentUser?'none':'block';
 document.getElementById('syncBar').style.display=currentUser?'block':'none';
-if(currentUser){await syncAll();subscribeRealtime()}}
+if(currentUser){await syncAll();subscribeRealtime();loadFichas()}}
 document.getElementById('loginBtn').onclick=async()=>{const email=document.getElementById('loginEmail').value.trim();const password=document.getElementById('loginPassword').value;
 const{data,error}=await sb.auth.signInWithPassword({email,password});
 if(error){document.getElementById('loginMsg').textContent='Não consegui entrar. Confira e-mail e senha, ou crie a conta.';return}
@@ -193,7 +194,7 @@ function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 function norm(s=''){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function firstName(n=''){return n.trim().split(/\s+/)[0]}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
-function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='people')renderPeople();if(id==='agenda')renderAgenda();if(id==='home')renderHome();if(id==='reports')renderReports();window.scrollTo(0,0)}
+function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='people')renderPeople();if(id==='agenda')renderAgenda();if(id==='home'){renderHome();loadFichas()}if(id==='reports')renderReports();window.scrollTo(0,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 const fields=['photo','name','phone','whatsapp','birth','address','community','zoneType','electoralZone','section','category','priority','demand','status','returnDate','history'];
 let currentAttendances=[];
@@ -272,6 +273,25 @@ if(!('Notification' in window)){msg.textContent='Este navegador não suporta avi
 const perm=await Notification.requestPermission();
 msg.textContent=perm==='granted'?'✅ Avisos ativados. Você será avisado ao abrir o aplicativo nos dias de aniversário e retorno atrasado.':'Avisos não autorizados. Você pode ativar depois nos Ajustes do iPhone, em Notificações.';
 if(perm==='granted'){localStorage.removeItem('compromisso-aviso-'+todayISO());checkNotifications()}};
+
+async function loadFichas(){const el=document.getElementById('fichasList');if(!el)return;
+if(!sb||!currentUser){el.textContent='Entre na sua conta para ver as fichas.';return}
+try{const{data,error}=await sb.from('registrations').select('id,data,created_at').order('created_at',{ascending:false});
+if(error)throw error;
+el.innerHTML=data.length?data.map(r=>{const f=r.data;return `<div class="listitem"><strong>${esc(f.name||'Sem nome')}</strong>
+<div class="meta">📱 ${esc(f.whatsapp||'')} · 🏘️ ${esc(f.community||'')} · ${esc(f.category||'')}</div>
+${f.demand?`<div class="meta">“${esc(f.demand)}”</div>`:''}
+<div class="actions"><button class="primary smallbtn" onclick="acceptFicha('${r.id}')">✅ Aceitar no cadastro</button>
+<button class="danger smallbtn" onclick="discardFicha('${r.id}')">Descartar</button></div></div>`}).join('')
+:'Nenhuma ficha nova por aqui.'}catch(e){el.textContent='Não consegui carregar as fichas agora.'}}
+async function acceptFicha(id){const{data,error}=await sb.from('registrations').select('data').eq('id',id).single();
+if(error){alert('Não consegui aceitar agora.');return}
+const f=data.data;f.status='Pendente';await put(f);
+await sb.from('registrations').delete().eq('id',id);
+toast('✅ '+firstName(f.name)+' entrou no cadastro!');await refresh();loadFichas()}
+async function discardFicha(id){if(!confirm('Descartar esta ficha?'))return;
+await sb.from('registrations').delete().eq('id',id);loadFichas()}
+
 async function refresh(){await renderHome();await renderPeople();if(document.getElementById('agenda').classList.contains('active'))await renderAgenda()}
 function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 document.getElementById('exportBtn').onclick=async()=>{const data={app:'Compromisso',version:2,exportedAt:new Date().toISOString(),people:await all()};download('backup-compromisso-'+todayISO()+'.json',JSON.stringify(data,null,2),'application/json');document.getElementById('backupMessage').textContent='Backup exportado. Guarde o arquivo em local seguro.'};
