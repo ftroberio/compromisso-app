@@ -163,7 +163,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v9 fichas no topo</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v10 boas-vindas ao aceitar</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -378,7 +378,7 @@ async function acceptFicha(id){const{data,error}=await sb.from('registrations').
 if(error){alert('Não consegui aceitar agora.');return}
 const f=data.data;f.status='Pendente';await put(f);
 await sb.from('registrations').delete().eq('id',id);
-toast('✅ '+firstName(f.name)+' entrou no cadastro!');await refresh();loadFichas()}
+toast('✅ '+firstName(f.name)+' entrou no cadastro!');await refresh();loadFichas();welcomeFicha(f.whatsapp||f.phone||'',firstName(f.name||''))}
 async function discardFicha(id){if(!confirm('Descartar esta ficha?'))return;
 await sb.from('registrations').delete().eq('id',id);loadFichas()}
 
