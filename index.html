@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d3b66">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Compromisso">
@@ -41,6 +41,7 @@ textarea{min-height:86px;resize:vertical}
 footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 .avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex:none}.personhead{display:flex;gap:12px;align-items:center}.bar-row{display:flex;align-items:center;gap:10px;margin:8px 0}.bar-row span{width:92px;font-size:13px;color:var(--muted)}.bar{flex:1;background:#e8eff7;border-radius:8px;height:22px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:8px}.bar-row b{width:34px;text-align:right}.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--blue);color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;display:none;z-index:9;box-shadow:0 8px 24px #0003;max-width:92vw;text-align:center}
 @media(max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+*{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -163,7 +164,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v17 botoes sempre</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v18 sem zoom</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -247,7 +248,7 @@ function returnMsg(){return 'Olá, {nome}! Aqui é Robério Vieira. Estou passan
 
 function toggleDetails(id){const el=document.getElementById('det-'+id);if(el)el.style.display=el.style.display==='none'?'block':'none'}
 
-function personCard(p){const late=isLate(p);return `<div class="listitem"><div class="row"><div class="personhead">${p.photo?`<img class="avatar" src="${p.photo}" alt="">`:``}<strong style="cursor:pointer;color:var(--blue)" onclick="toggleDetails('${p.id}')">${esc(p.name)} ›</strong></div></div>
+function personCard(p){const late=isLate(p);return `<div class="listitem"><div class="row"><div class="personhead">${p.photo?`<img class="avatar" src="${p.photo}" alt="">`:``}<strong style="cursor:pointer;color:var(--blue);font-size:20px;text-transform:uppercase;display:block;padding:10px 0" onclick="toggleDetails('${p.id}')">${esc(p.name)} ›</strong></div></div>
 <div id="det-${p.id}" style="display:none"><div><span class="pill ${p.status==='Concluída'?'done':late?'late':'warn'}">${late?'⚠️ Atrasado':esc(p.status||'Pendente')}</span>${p.category?`<span class="pill cat">${esc(p.category)}</span>`:''}${p.priority&&p.priority!=='Normal'?`<span class="pill late">${esc(p.priority)}</span>`:''}${p.birth&&daysToBirthday(p.birth)<=7?`<span class="pill done">🎂 ${daysToBirthday(p.birth)===0?'Aniversário hoje':'Aniversário em '+daysToBirthday(p.birth)+' dia(s)'}</span>`:''}</div>
 <div class="meta">${esc(p.community||'Localidade não informada')}${p.age?' · '+p.age+' anos':''} · WhatsApp: ${esc(p.whatsapp||p.phone||'Não informado')}</div>
 <div class="meta">Zona: ${esc(p.electoralZone||'—')} · Seção: ${esc(p.section||'—')}${p.returnDate?' · Retorno: '+dateBR(p.returnDate):''}</div>
