@@ -163,7 +163,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v13 aniversários</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v14 nomes clicáveis</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -258,6 +258,13 @@ document.getElementById('filterCategory').value='';
 document.getElementById('searchPeople').value='';
 showTab('people')}
 
+
+function goCategory(c){peopleMode='pending';
+document.getElementById('filterStatus').value='';
+document.getElementById('filterCategory').value=c==='Sem tipo'?'':c;
+document.getElementById('searchPeople').value='';
+showTab('people')}
+
 async function renderPeople(){const q=norm(document.getElementById('searchPeople').value);const fs=document.getElementById('filterStatus').value;const fc=document.getElementById('filterCategory').value;
 const a=(await all()).filter(p=>norm([p.name,p.community,p.phone,p.whatsapp,p.demand,p.category].join(' ')).includes(q)&&(!fs||p.status===fs)&&(!fc||p.category===fc)&&(peopleMode!=='late'||isLate(p))&&(peopleMode!=='pending'||p.status!=='Concluída'))
 .sort((x,y)=>(isLate(y)-isLate(x))||x.name.localeCompare(y.name,'pt-BR'));
@@ -283,7 +290,7 @@ a.filter(p=>p.birth&&daysToBirthday(p.birth)===0).forEach(p=>items.push({p,why:'
 a.filter(p=>isLate(p)||(p.returnDate===todayISO()&&p.status!=='Concluída')).forEach(p=>{if(!items.find(i=>i.p.id===p.id))items.push({p,why:'⚠️ Retorno vencendo',msg:'Olá, {nome}! Sou Roberio Vieira. Estou passando para dar retorno sobre o seu pedido. Podemos conversar?'})});
 a.filter(p=>daysSinceContact(p)>=30&&p.status!=='Concluída').sort((x,y)=>daysSinceContact(y)-daysSinceContact(x)).slice(0,5)
 .forEach(p=>{if(!items.find(i=>i.p.id===p.id))items.push({p,why:'🕐 Sem contato há '+(daysSinceContact(p)>900?'muito tempo':daysSinceContact(p)+' dias'),msg:'Olá, {nome}! Sou Roberio Vieira. Passando para saber como você está e se precisa de alguma coisa. 🙏'})});
-el.innerHTML=items.length?items.slice(0,10).map(({p,why,msg})=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">${why}${p.community?' · 🏘️ '+esc(p.community):''}</div>
+el.innerHTML=items.length?items.slice(0,10).map(({p,why,msg})=>`<div class="listitem"><strong style="cursor:pointer;color:var(--blue)" onclick="editPerson('${p.id}')">${esc(p.name)} ›</strong><div class="meta">${why}${p.community?' · 🏘️ '+esc(p.community):''}</div>
 <div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',${JSON.stringify(msg).replace(/"/g,'&quot;')})">📲 WhatsApp</button>
 <button class="secondary smallbtn" onclick="markContacted('${p.id}')">✅ Já falei</button></div></div>`).join('')
 :'🎉 Tudo em dia por aqui. Ninguém esperando contato hoje.';
@@ -329,24 +336,24 @@ ${i.sent?'':'<div class="actions"><button class="whats smallbtn" onclick="sendBr
 async function renderHome(){const a=await all(),pending=a.filter(p=>p.status!=='Concluída'),late=a.filter(isLate),week=a.filter(p=>p.birth&&daysToBirthday(p.birth)<=7);
 document.getElementById('totalPeople').textContent=a.length;document.getElementById('pendingCount').textContent=pending.length;
 document.getElementById('lateCount').textContent=late.length;document.getElementById('weekBirthdays').textContent=week.length;
-document.getElementById('latePreview').innerHTML=late.length?late.sort((x,y)=>x.returnDate.localeCompare(y.returnDate)).slice(0,5).map(p=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">Retorno era ${dateBR(p.returnDate)} · ${esc(p.demand||'Demanda não descrita')}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',returnMsg())">💬 Dar retorno no WhatsApp</button></div></div>`).join(''):'Nenhum retorno atrasado. 👏';
+document.getElementById('latePreview').innerHTML=late.length?late.sort((x,y)=>x.returnDate.localeCompare(y.returnDate)).slice(0,5).map(p=>`<div class="listitem"><strong style="cursor:pointer;color:var(--blue)" onclick="editPerson('${p.id}')">${esc(p.name)} ›</strong><div class="meta">Retorno era ${dateBR(p.returnDate)} · ${esc(p.demand||'Demanda não descrita')}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',returnMsg())">💬 Dar retorno no WhatsApp</button></div></div>`).join(''):'Nenhum retorno atrasado. 👏';
 renderContactToday(a);
 const upcoming=a.filter(p=>p.birth).sort((x,y)=>daysToBirthday(x.birth)-daysToBirthday(y.birth)).slice(0,5);
-document.getElementById('birthdayPreview').innerHTML=upcoming.length?upcoming.map(p=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">${dateBR(p.birth)} · ${daysToBirthday(p.birth)===0?'🎂 Hoje!':'em '+daysToBirthday(p.birth)+' dia(s)'}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',birthdayMsg())">🎂 Parabenizar no WhatsApp</button></div></div>`).join(''):'Nenhum aniversário cadastrado.';
+document.getElementById('birthdayPreview').innerHTML=upcoming.length?upcoming.map(p=>`<div class="listitem"><strong style="cursor:pointer;color:var(--blue)" onclick="editPerson('${p.id}')">${esc(p.name)} ›</strong><div class="meta">${dateBR(p.birth)} · ${daysToBirthday(p.birth)===0?'🎂 Hoje!':'em '+daysToBirthday(p.birth)+' dia(s)'}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',birthdayMsg())">🎂 Parabenizar no WhatsApp</button></div></div>`).join(''):'Nenhum aniversário cadastrado.';
 const cats={};pending.forEach(p=>{const c=p.category||'Sem tipo';cats[c]=(cats[c]||0)+1});
 const entries=Object.entries(cats).sort((x,y)=>y[1]-x[1]);
-document.getElementById('categoryPreview').innerHTML=entries.length?entries.map(([c,n])=>`<span class="pill cat">${esc(c)}: ${n}</span>`).join(' '):'Nenhuma demanda pendente.'}
+document.getElementById('categoryPreview').innerHTML=entries.length?entries.map(([c,n])=>`<span class="pill cat" style="cursor:pointer" onclick="goCategory('${esc(c)}')">${esc(c)}: ${n} ›</span>`).join(' '):'Nenhuma demanda pendente.'}
 async function renderAgenda(){const a=await all();const b=a.filter(p=>p.birth).sort((x,y)=>daysToBirthday(x.birth)-daysToBirthday(y.birth));
-document.getElementById('birthdayList').innerHTML=b.length?b.map(p=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">${dateBR(p.birth)} · ${daysToBirthday(p.birth)===0?'🎂 Hoje!':'em '+daysToBirthday(p.birth)+' dia(s)'}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',birthdayMsg())">🎂 Parabenizar no WhatsApp</button></div></div>`).join(''):'<div class="empty">Nenhum aniversário cadastrado.</div>';
+document.getElementById('birthdayList').innerHTML=b.length?b.map(p=>`<div class="listitem"><strong style="cursor:pointer;color:var(--blue)" onclick="editPerson('${p.id}')">${esc(p.name)} ›</strong><div class="meta">${dateBR(p.birth)} · ${daysToBirthday(p.birth)===0?'🎂 Hoje!':'em '+daysToBirthday(p.birth)+' dia(s)'}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',birthdayMsg())">🎂 Parabenizar no WhatsApp</button></div></div>`).join(''):'<div class="empty">Nenhum aniversário cadastrado.</div>';
 const r=a.filter(p=>p.returnDate&&p.status!=='Concluída').sort((x,y)=>x.returnDate.localeCompare(y.returnDate));
-document.getElementById('returnList').innerHTML=r.length?r.map(p=>`<div class="listitem"><strong>${esc(p.name)} ${isLate(p)?'<span class="pill late">⚠️ Atrasado</span>':''}</strong><div class="meta">${dateBR(p.returnDate)} · ${esc(p.status)} · ${esc(p.demand||'')}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',returnMsg())">💬 Dar retorno</button><button class="secondary smallbtn" onclick="markDone('${p.id}')">✔ Concluir</button></div></div>`).join(''):'<div class="empty">Nenhum retorno agendado.</div>'}
-function bars(entries){if(!entries.length)return 'Nada para mostrar ainda.';const max=Math.max(...entries.map(e=>e[1]));return entries.map(([k,n])=>`<div class="bar-row"><span>${esc(k)}</span><div class="bar"><i style="width:${Math.round(n/max*100)}%"></i></div><b>${n}</b></div>`).join('')}
+document.getElementById('returnList').innerHTML=r.length?r.map(p=>`<div class="listitem"><strong style="cursor:pointer;color:var(--blue)" onclick="editPerson('${p.id}')">${esc(p.name)} › ${isLate(p)?'<span class="pill late">⚠️ Atrasado</span>':''}</strong><div class="meta">${dateBR(p.returnDate)} · ${esc(p.status)} · ${esc(p.demand||'')}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',returnMsg())">💬 Dar retorno</button><button class="secondary smallbtn" onclick="markDone('${p.id}')">✔ Concluir</button></div></div>`).join(''):'<div class="empty">Nenhum retorno agendado.</div>'}
+function bars(entries,fn){if(!entries.length)return 'Nada para mostrar ainda.';const max=Math.max(...entries.map(e=>e[1]));return entries.map(([k,n])=>`<div class="bar-row" ${fn?`style="cursor:pointer" onclick="${fn}('${esc(k)}')"`:''}><span>${esc(k)}${fn?' ›':''}</span><div class="bar"><i style="width:${Math.round(n/max*100)}%"></i></div><b>${n}</b></div>`).join('')}
 async function renderReports(){const a=await all();const done=a.filter(p=>p.status==='Concluída');const pending=a.filter(p=>p.status!=='Concluída');
 document.getElementById('reportSummary').innerHTML=`<span class="pill">Pessoas: ${a.length}</span><span class="pill warn">Pendentes: ${pending.length}</span><span class="pill done">Concluídas: ${done.length}</span><span class="pill late">Atrasados: ${a.filter(isLate).length}</span>`;
 const months={};done.forEach(p=>{const d=p.concludedAt||'';if(d){const k=d.slice(5,7)+'/'+d.slice(0,4);months[k]=(months[k]||0)+1}});
 document.getElementById('reportMonths').innerHTML=bars(Object.entries(months).sort((x,y)=>x[0].split('/').reverse().join('').localeCompare(y[0].split('/').reverse().join(''))).slice(-6))+(done.length&&!Object.keys(months).length?'<p class="muted">As conclusões antigas não têm data registrada. As próximas já entram aqui.</p>':'');
 const cats={};pending.forEach(p=>{const c=p.category||'Sem tipo';cats[c]=(cats[c]||0)+1});
-document.getElementById('reportCategories').innerHTML=bars(Object.entries(cats).sort((x,y)=>y[1]-x[1]));
+document.getElementById('reportCategories').innerHTML=bars(Object.entries(cats).sort((x,y)=>y[1]-x[1]),'goCategory');
 const comms={};a.forEach(p=>{const c=p.community||'Sem comunidade';comms[c]=(comms[c]||0)+1});
 document.getElementById('reportCommunities').innerHTML=bars(Object.entries(comms).sort((x,y)=>y[1]-x[1]).slice(0,10))}
 async function checkNotifications(){if(!('Notification' in window)||Notification.permission!=='granted')return;
