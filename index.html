@@ -67,10 +67,10 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 
 <section id="home" class="panel active">
 <div class="stats">
-<div class="card stat" style="cursor:pointer" onclick="goPeople('all')"><strong id="totalPeople">0</strong><span>Pessoas cadastradas</span></div>
-<div class="card stat" style="cursor:pointer" onclick="goPeople('pending')"><strong id="pendingCount">0</strong><span>Demandas pendentes</span></div>
-<div class="card stat alert" style="cursor:pointer" onclick="goPeople('late')"><strong id="lateCount">0</strong><span>Retornos atrasados</span></div>
-<div class="card stat" style="cursor:pointer" onclick="showTab('agenda')"><strong id="weekBirthdays">0</strong><span>Aniversários em 7 dias</span></div>
+<div class="card stat" style="cursor:pointer" onclick="goPeople('all')"><strong id="totalPeople">0</strong><span>Pessoas cadastradas · toque para abrir ›</span></div>
+<div class="card stat" style="cursor:pointer" onclick="goPeople('pending')"><strong id="pendingCount">0</strong><span>Demandas pendentes · toque para abrir ›</span></div>
+<div class="card stat alert" style="cursor:pointer" onclick="goPeople('late')"><strong id="lateCount">0</strong><span>Retornos atrasados · toque para abrir ›</span></div>
+<div class="card stat" style="cursor:pointer" onclick="showTab('agenda')"><strong id="weekBirthdays">0</strong><span>Aniversários em 7 dias · toque para abrir ›</span></div>
 </div>
 <div class="card"><h2>📥 Fichas recebidas</h2><p class="muted">Pessoas que preencheram a ficha pública pelo link. Aceite para entrar no cadastro oficial.</p><div id="fichasList" class="muted">Carregando...</div></div>
 <div class="card"><h2>☀️ Contato do dia</h2><p class="muted">Quem merece sua mensagem hoje: aniversário, retorno vencendo e quem você não fala há mais de 30 dias.</p><div id="contactToday" class="muted">Carregando...</div></div>
@@ -163,7 +163,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v11 atalhos</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v12 atalhos</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
