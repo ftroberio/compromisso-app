@@ -28,9 +28,6 @@ button:disabled{opacity:.6}.msg{margin-top:16px;text-align:center;font-weight:70
 <label>Bairro ou comunidade</label><input id="community">
 <label>Zona eleitoral</label><input id="electoralZone" inputmode="numeric" placeholder="Ex.: 60">
 <label>Seção eleitoral</label><input id="electoralSection" inputmode="numeric" placeholder="Ex.: 073">
-<label>O que você precisa?</label>
-<select id="category"><option>Saúde</option><option>Água</option><option>Estrada</option><option>Iluminação</option><option>Esporte</option><option>Cesta básica</option><option>Documento</option><option selected>Outro</option></select>
-<label>Conte um pouco do seu pedido</label><textarea id="demand" rows="4" placeholder="Escreva aqui o que você precisa"></textarea>
 <button id="btn" type="submit">Enviar ficha</button>
 <p class="msg" id="msg"></p>
 </form>
@@ -44,8 +41,7 @@ btn.disabled=true;btn.textContent='Enviando...';
 const data={id:crypto.randomUUID(),name:document.getElementById('name').value.trim(),
 whatsapp:document.getElementById('whatsapp').value.trim(),phone:document.getElementById('whatsapp').value.trim(),
 birth:document.getElementById('birth').value,address:document.getElementById('address').value.trim(),
-community:document.getElementById('community').value.trim(),electoralZone:document.getElementById('electoralZone').value.trim(),section:document.getElementById('electoralSection').value.trim(),category:document.getElementById('category').value,
-demand:document.getElementById('demand').value.trim(),status:'Pendente',priority:'Normal',source:'Ficha pública',
+community:document.getElementById('community').value.trim(),electoralZone:document.getElementById('electoralZone').value.trim(),section:document.getElementById('electoralSection').value.trim(),category:'Outro',demand:'',status:'Pendente',priority:'Normal',source:'Ficha pública',
 attendances:[{date:new Date().toLocaleDateString('pt-BR'),text:'Ficha enviada pela própria pessoa.'}]};
 const{error}=await sb.from('registrations').insert({id:data.id,data});
 if(error){msg.textContent='⚠️ Não consegui enviar. Confira a internet e tente de novo.';btn.disabled=false;btn.textContent='Enviar ficha';return}
