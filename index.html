@@ -72,6 +72,11 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <div class="card stat alert"><strong id="lateCount">0</strong><span>Retornos atrasados</span></div>
 <div class="card stat"><strong id="weekBirthdays">0</strong><span>Aniversários em 7 dias</span></div>
 </div>
+<div class="card"><h2>🔗 Convidar pessoas</h2>
+<p class="muted"><strong>Ficha de cadastro:</strong> a pessoa se cadastra sozinha, sem ver os outros cadastros.</p>
+<div class="actions"><button class="primary" onclick="shareFicha()">📲 Enviar ficha pelo WhatsApp</button><button class="secondary" onclick="copyLink('https://ftroberio.github.io/compromisso-app/cadastro.html')">📋 Copiar link da ficha</button></div>
+<p class="muted" style="margin-top:14px"><strong>Equipe:</strong> para quem vai cadastrar pessoas junto com você.</p>
+<div class="actions"><button class="primary" onclick="shareEquipe()">📲 Enviar aplicativo pelo WhatsApp</button><button class="secondary" onclick="copyLink('https://ftroberio.github.io/compromisso-app/')">📋 Copiar link da equipe</button></div></div>
 <div class="card"><h2>📥 Fichas recebidas</h2><p class="muted">Pessoas que preencheram a ficha pública pelo link. Aceite para entrar no cadastro oficial.</p><div id="fichasList" class="muted">Carregando...</div></div>
 <div class="card"><h2>🔔 Avisos no iPhone</h2><p class="muted">Ative para receber aviso de aniversários e retornos atrasados quando abrir o aplicativo. Para funcionar melhor, adicione o aplicativo à Tela de Início pelo Safari: Compartilhar, depois Adicionar à Tela de Início.</p><div class="actions"><button class="primary" id="notifyBtn">Ativar avisos</button></div><p id="notifyMsg" class="muted"></p></div>
 <div class="card"><h2>⚠️ Retornos atrasados</h2><div id="latePreview" class="muted">Nenhum retorno atrasado. 👏</div></div>
@@ -140,7 +145,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v5 fichas</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v6 convites</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -273,6 +278,11 @@ if(!('Notification' in window)){msg.textContent='Este navegador não suporta avi
 const perm=await Notification.requestPermission();
 msg.textContent=perm==='granted'?'✅ Avisos ativados. Você será avisado ao abrir o aplicativo nos dias de aniversário e retorno atrasado.':'Avisos não autorizados. Você pode ativar depois nos Ajustes do iPhone, em Notificações.';
 if(perm==='granted'){localStorage.removeItem('compromisso-aviso-'+todayISO());checkNotifications()}};
+
+
+async function copyLink(url){try{await navigator.clipboard.writeText(url);toast('📋 Link copiado! É só colar onde quiser.')}catch(e){prompt('Copie o link:',url)}}
+function shareFicha(){const msg='Olá! Preenche sua ficha aqui, é rapidinho: https://ftroberio.github.io/compromisso-app/cadastro.html — a gente recebe e entra em contato pelo seu WhatsApp. 🤝';location.href='https://api.whatsapp.com/send?text='+encodeURIComponent(msg)}
+function shareEquipe(){const msg='Olá! Esse é o aplicativo COMPROMISSO, para cadastrar as pessoas e acompanhar os pedidos comigo: https://ftroberio.github.io/compromisso-app/ — abre o link, cria sua conta com e-mail e senha, e adiciona à tela inicial pelo botão Compartilhar. O que você cadastrar aparece para mim também.';location.href='https://api.whatsapp.com/send?text='+encodeURIComponent(msg)}
 
 async function loadFichas(){const el=document.getElementById('fichasList');if(!el)return;
 if(!sb||!currentUser){el.textContent='Entre na sua conta para ver as fichas.';return}
