@@ -73,6 +73,12 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <div class="card stat"><strong id="weekBirthdays">0</strong><span>Aniversários em 7 dias</span></div>
 </div>
 <div class="card"><h2>☀️ Contato do dia</h2><p class="muted">Quem merece sua mensagem hoje: aniversário, retorno vencendo e quem você não fala há mais de 30 dias.</p><div id="contactToday" class="muted">Carregando...</div></div>
+<div class="card"><h2>📣 Enviar para todos</h2>
+<p class="muted">Escreva a mensagem uma vez. Use <strong>{nome}</strong> para entrar o nome de cada pessoa. Depois é um toque por pessoa no WhatsApp.</p>
+<div class="field" style="margin-bottom:10px"><label>Mensagem</label><textarea id="broadcastMsg" rows="3" placeholder="Olá, {nome}! ..."></textarea></div>
+<div class="field" style="margin-bottom:12px"><label>Enviar para</label><select id="broadcastCommunity"><option value="">Todos os cadastrados</option></select></div>
+<div class="actions"><button class="primary" onclick="startBroadcast()">Montar fila de envio</button><button class="secondary" onclick="resetBroadcast()">Limpar fila</button></div>
+<p id="broadcastProgress" class="muted"></p><div id="broadcastList"></div></div>
 <div class="card"><h2>💬 Mensagens prontas</h2>
 <div class="field" style="margin-bottom:10px"><label>Mensagem</label><select id="templateSelect">
 <option value="Olá, {nome}! Sou Roberio Vieira. Recebi seu cadastro e quero te dar as boas-vindas. Conte comigo e com nossa equipe. 🤝">Boas-vindas</option>
@@ -157,7 +163,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v7 contato</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v8 fila de envio</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -273,11 +279,44 @@ el.innerHTML=items.length?items.slice(0,10).map(({p,why,msg})=>`<div class="list
 <div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',${JSON.stringify(msg).replace(/"/g,'&quot;')})">📲 WhatsApp</button>
 <button class="secondary smallbtn" onclick="markContacted('${p.id}')">✅ Já falei</button></div></div>`).join('')
 :'🎉 Tudo em dia por aqui. Ninguém esperando contato hoje.';
+const bc=document.getElementById('broadcastCommunity');
+if(bc){const comms=[...new Set(a.map(p=>p.community).filter(Boolean))].sort();const cur=bc.value;
+bc.innerHTML='<option value="">Todos os cadastrados</option>'+comms.map(c=>`<option value="${esc(c)}">🏘️ ${esc(c)}</option>`).join('');bc.value=cur}
+renderBroadcast();
 const sel=document.getElementById('templatePerson');
 if(sel)sel.innerHTML=a.slice().sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}
 async function sendTemplate(){const id=document.getElementById('templatePerson').value;
 if(!id){alert('Cadastre uma pessoa primeiro.');return}
 await whats(id,document.getElementById('templateSelect').value);markContacted(id)}
+
+
+let broadcastQueue=JSON.parse(localStorage.getItem('compromisso-fila')||'[]');
+let broadcastText=localStorage.getItem('compromisso-fila-msg')||'';
+async function startBroadcast(){const msg=document.getElementById('broadcastMsg').value.trim();
+if(!msg){alert('Escreva a mensagem primeiro.');return}
+const comm=document.getElementById('broadcastCommunity').value;
+const a=await all();
+broadcastQueue=a.filter(p=>(p.whatsapp||p.phone)&&(!comm||p.community===comm))
+.sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')).map(p=>({id:p.id,name:p.name,sent:false}));
+broadcastText=msg;
+localStorage.setItem('compromisso-fila',JSON.stringify(broadcastQueue));
+localStorage.setItem('compromisso-fila-msg',broadcastText);
+renderBroadcast();toast('📣 Fila montada com '+broadcastQueue.length+' pessoa(s).')}
+function resetBroadcast(){broadcastQueue=[];broadcastText='';
+localStorage.removeItem('compromisso-fila');localStorage.removeItem('compromisso-fila-msg');
+document.getElementById('broadcastMsg').value='';renderBroadcast()}
+async function sendBroadcast(id){await whats(id,broadcastText);
+const item=broadcastQueue.find(i=>i.id===id);if(item)item.sent=true;
+localStorage.setItem('compromisso-fila',JSON.stringify(broadcastQueue));
+markContacted(id);renderBroadcast()}
+function renderBroadcast(){const el=document.getElementById('broadcastList');const pr=document.getElementById('broadcastProgress');
+if(!el)return;
+if(broadcastText&&!document.getElementById('broadcastMsg').value)document.getElementById('broadcastMsg').value=broadcastText;
+if(!broadcastQueue.length){el.innerHTML='';pr.textContent='';return}
+const done=broadcastQueue.filter(i=>i.sent).length;
+pr.textContent='Enviado para '+done+' de '+broadcastQueue.length+(done===broadcastQueue.length?' 🎉 Fila concluída!':'');
+el.innerHTML=broadcastQueue.map(i=>`<div class="listitem"><strong>${i.sent?'✅':'⏳'} ${esc(i.name)}</strong>
+${i.sent?'':'<div class="actions"><button class="whats smallbtn" onclick="sendBroadcast(\''+i.id+'\')">📲 Enviar no WhatsApp</button></div>'}</div>`).join('')}
 
 async function renderHome(){const a=await all(),pending=a.filter(p=>p.status!=='Concluída'),late=a.filter(isLate),week=a.filter(p=>p.birth&&daysToBirthday(p.birth)<=7);
 document.getElementById('totalPeople').textContent=a.length;document.getElementById('pendingCount').textContent=pending.length;
