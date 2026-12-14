@@ -67,10 +67,10 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 
 <section id="home" class="panel active">
 <div class="stats">
-<div class="card stat"><strong id="totalPeople">0</strong><span>Pessoas cadastradas</span></div>
-<div class="card stat"><strong id="pendingCount">0</strong><span>Demandas pendentes</span></div>
-<div class="card stat alert"><strong id="lateCount">0</strong><span>Retornos atrasados</span></div>
-<div class="card stat"><strong id="weekBirthdays">0</strong><span>Aniversários em 7 dias</span></div>
+<div class="card stat" style="cursor:pointer" onclick="goPeople('all')"><strong id="totalPeople">0</strong><span>Pessoas cadastradas</span></div>
+<div class="card stat" style="cursor:pointer" onclick="goPeople('pending')"><strong id="pendingCount">0</strong><span>Demandas pendentes</span></div>
+<div class="card stat alert" style="cursor:pointer" onclick="goPeople('late')"><strong id="lateCount">0</strong><span>Retornos atrasados</span></div>
+<div class="card stat" style="cursor:pointer" onclick="showTab('agenda')"><strong id="weekBirthdays">0</strong><span>Aniversários em 7 dias</span></div>
 </div>
 <div class="card"><h2>📥 Fichas recebidas</h2><p class="muted">Pessoas que preencheram a ficha pública pelo link. Aceite para entrar no cadastro oficial.</p><div id="fichasList" class="muted">Carregando...</div></div>
 <div class="card"><h2>☀️ Contato do dia</h2><p class="muted">Quem merece sua mensagem hoje: aniversário, retorno vencendo e quem você não fala há mais de 30 dias.</p><div id="contactToday" class="muted">Carregando...</div></div>
@@ -163,7 +163,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v10 boas-vindas ao aceitar</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v11 atalhos</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -250,8 +250,16 @@ function personCard(p){const late=isLate(p);return `<div class="listitem"><div c
 <div class="meta">Zona: ${esc(p.electoralZone||'—')} · Seção: ${esc(p.section||'—')}${p.returnDate?' · Retorno: '+dateBR(p.returnDate):''}</div>
 <div class="meta">Demanda: ${esc(p.demand||'Não registrada')}</div>
 <div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}')">💬 WhatsApp</button>${p.phone||p.whatsapp?`<button class="secondary smallbtn" onclick="location.href='tel:${waNumber(p)}'">📞 Ligar</button>`:''}<button class="secondary smallbtn" onclick="editPerson('${p.id}')">Editar</button>${p.status!=='Concluída'?`<button class="secondary smallbtn" onclick="markDone('${p.id}')">✔ Concluir</button>`:''}<button class="danger smallbtn" onclick="deletePerson('${p.id}')">Excluir</button></div></div>`}
+
+let peopleMode='all';
+function goPeople(mode){peopleMode=mode;
+document.getElementById('filterStatus').value='';
+document.getElementById('filterCategory').value='';
+document.getElementById('searchPeople').value='';
+showTab('people')}
+
 async function renderPeople(){const q=norm(document.getElementById('searchPeople').value);const fs=document.getElementById('filterStatus').value;const fc=document.getElementById('filterCategory').value;
-const a=(await all()).filter(p=>norm([p.name,p.community,p.phone,p.whatsapp,p.demand,p.category].join(' ')).includes(q)&&(!fs||p.status===fs)&&(!fc||p.category===fc))
+const a=(await all()).filter(p=>norm([p.name,p.community,p.phone,p.whatsapp,p.demand,p.category].join(' ')).includes(q)&&(!fs||p.status===fs)&&(!fc||p.category===fc)&&(peopleMode!=='late'||isLate(p))&&(peopleMode!=='pending'||p.status!=='Concluída'))
 .sort((x,y)=>(isLate(y)-isLate(x))||x.name.localeCompare(y.name,'pt-BR'));
 const vm=document.getElementById('viewMode').value;
 if(!a.length){document.getElementById('peopleList').innerHTML='<div class="empty">Nenhuma pessoa encontrada.</div>'}
