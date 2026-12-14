@@ -72,6 +72,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <div class="card stat alert"><strong id="lateCount">0</strong><span>Retornos atrasados</span></div>
 <div class="card stat"><strong id="weekBirthdays">0</strong><span>Aniversários em 7 dias</span></div>
 </div>
+<div class="card"><h2>📥 Fichas recebidas</h2><p class="muted">Pessoas que preencheram a ficha pública pelo link. Aceite para entrar no cadastro oficial.</p><div id="fichasList" class="muted">Carregando...</div></div>
 <div class="card"><h2>☀️ Contato do dia</h2><p class="muted">Quem merece sua mensagem hoje: aniversário, retorno vencendo e quem você não fala há mais de 30 dias.</p><div id="contactToday" class="muted">Carregando...</div></div>
 <div class="card"><h2>📣 Enviar para todos</h2>
 <p class="muted">Escreva a mensagem uma vez. Use <strong>{nome}</strong> para entrar o nome de cada pessoa. Depois é um toque por pessoa no WhatsApp.</p>
@@ -95,7 +96,6 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <div class="actions"><button class="primary" onclick="shareFicha()">📲 Enviar ficha pelo WhatsApp</button><button class="secondary" onclick="copyLink('https://ftroberio.github.io/compromisso-app/cadastro.html')">📋 Copiar link da ficha</button></div>
 <p class="muted" style="margin-top:14px"><strong>Equipe:</strong> para quem vai cadastrar pessoas junto com você.</p>
 <div class="actions"><button class="primary" onclick="shareEquipe()">📲 Enviar aplicativo pelo WhatsApp</button><button class="secondary" onclick="copyLink('https://ftroberio.github.io/compromisso-app/')">📋 Copiar link da equipe</button></div></div>
-<div class="card"><h2>📥 Fichas recebidas</h2><p class="muted">Pessoas que preencheram a ficha pública pelo link. Aceite para entrar no cadastro oficial.</p><div id="fichasList" class="muted">Carregando...</div></div>
 <div class="card"><h2>🔔 Avisos no iPhone</h2><p class="muted">Ative para receber aviso de aniversários e retornos atrasados quando abrir o aplicativo. Para funcionar melhor, adicione o aplicativo à Tela de Início pelo Safari: Compartilhar, depois Adicionar à Tela de Início.</p><div class="actions"><button class="primary" id="notifyBtn">Ativar avisos</button></div><p id="notifyMsg" class="muted"></p></div>
 <div class="card"><h2>⚠️ Retornos atrasados</h2><div id="latePreview" class="muted">Nenhum retorno atrasado. 👏</div></div>
 <div class="card"><h2>🎂 Próximos aniversários</h2><div id="birthdayPreview" class="muted">Nenhum aniversário cadastrado.</div></div>
@@ -163,7 +163,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v8 fila de envio</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v9 fichas no topo</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
