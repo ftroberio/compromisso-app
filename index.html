@@ -72,6 +72,18 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <div class="card stat alert"><strong id="lateCount">0</strong><span>Retornos atrasados</span></div>
 <div class="card stat"><strong id="weekBirthdays">0</strong><span>Aniversários em 7 dias</span></div>
 </div>
+<div class="card"><h2>☀️ Contato do dia</h2><p class="muted">Quem merece sua mensagem hoje: aniversário, retorno vencendo e quem você não fala há mais de 30 dias.</p><div id="contactToday" class="muted">Carregando...</div></div>
+<div class="card"><h2>💬 Mensagens prontas</h2>
+<div class="field" style="margin-bottom:10px"><label>Mensagem</label><select id="templateSelect">
+<option value="Olá, {nome}! Sou Roberio Vieira. Recebi seu cadastro e quero te dar as boas-vindas. Conte comigo e com nossa equipe. 🤝">Boas-vindas</option>
+<option value="Olá, {nome}! Passando para saber como você está e se precisa de alguma coisa. Estou à disposição. 🙏">Como você está?</option>
+<option value="Olá, {nome}! Quero te agradecer pela confiança. Trabalhar pelo nosso povo é sempre um prazer. 🤝">Agradecimento</option>
+<option value="Olá, {nome}! Tenho uma boa notícia sobre o seu pedido. Podemos conversar?">Boa notícia do pedido</option>
+<option value="Olá, {nome}! E aí, ficou tudo bem depois do atendimento? Qualquer coisa, me chama.">Depois do atendimento</option>
+<option value="Olá, {nome}! Vai ter uma ação da nossa equipe na sua comunidade e quero te convidar. Te passo os detalhes. 📍">Convite para ação na comunidade</option>
+</select></div>
+<div class="field" style="margin-bottom:12px"><label>Pessoa</label><select id="templatePerson"></select></div>
+<div class="actions"><button class="primary" onclick="sendTemplate()">📲 Enviar pelo WhatsApp</button></div></div>
 <div class="card"><h2>🔗 Convidar pessoas</h2>
 <p class="muted"><strong>Ficha de cadastro:</strong> a pessoa se cadastra sozinha, sem ver os outros cadastros.</p>
 <div class="actions"><button class="primary" onclick="shareFicha()">📲 Enviar ficha pelo WhatsApp</button><button class="secondary" onclick="copyLink('https://ftroberio.github.io/compromisso-app/cadastro.html')">📋 Copiar link da ficha</button></div>
@@ -145,7 +157,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v6 convites</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v7 contato</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -246,10 +258,32 @@ document.getElementById('searchPeople').oninput=renderPeople;
 document.getElementById('filterStatus').onchange=renderPeople;
 document.getElementById('filterCategory').onchange=renderPeople;
 document.getElementById('viewMode').onchange=renderPeople;
+
+function daysSinceContact(p){if(!p.lastContact)return 9999;return Math.floor((new Date(todayISO())-new Date(p.lastContact))/86400000)}
+async function markContacted(id){const p=await byId(id);if(!p)return;p.lastContact=todayISO();
+p.attendances=[{date:new Date().toLocaleDateString('pt-BR'),text:'Contato pelo WhatsApp.'},...(Array.isArray(p.attendances)?p.attendances:[])];
+await put(p);toast('✅ Contato registrado.');renderHome()}
+async function renderContactToday(a){const el=document.getElementById('contactToday');if(!el)return;
+const items=[];
+a.filter(p=>p.birth&&daysToBirthday(p.birth)===0).forEach(p=>items.push({p,why:'🎂 Aniversário hoje',msg:birthdayMsg()}));
+a.filter(p=>isLate(p)||(p.returnDate===todayISO()&&p.status!=='Concluída')).forEach(p=>{if(!items.find(i=>i.p.id===p.id))items.push({p,why:'⚠️ Retorno vencendo',msg:'Olá, {nome}! Sou Roberio Vieira. Estou passando para dar retorno sobre o seu pedido. Podemos conversar?'})});
+a.filter(p=>daysSinceContact(p)>=30&&p.status!=='Concluída').sort((x,y)=>daysSinceContact(y)-daysSinceContact(x)).slice(0,5)
+.forEach(p=>{if(!items.find(i=>i.p.id===p.id))items.push({p,why:'🕐 Sem contato há '+(daysSinceContact(p)>900?'muito tempo':daysSinceContact(p)+' dias'),msg:'Olá, {nome}! Sou Roberio Vieira. Passando para saber como você está e se precisa de alguma coisa. 🙏'})});
+el.innerHTML=items.length?items.slice(0,10).map(({p,why,msg})=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">${why}${p.community?' · 🏘️ '+esc(p.community):''}</div>
+<div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',${JSON.stringify(msg).replace(/"/g,'&quot;')})">📲 WhatsApp</button>
+<button class="secondary smallbtn" onclick="markContacted('${p.id}')">✅ Já falei</button></div></div>`).join('')
+:'🎉 Tudo em dia por aqui. Ninguém esperando contato hoje.';
+const sel=document.getElementById('templatePerson');
+if(sel)sel.innerHTML=a.slice().sort((x,y)=>x.name.localeCompare(y.name,'pt-BR')).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}
+async function sendTemplate(){const id=document.getElementById('templatePerson').value;
+if(!id){alert('Cadastre uma pessoa primeiro.');return}
+await whats(id,document.getElementById('templateSelect').value);markContacted(id)}
+
 async function renderHome(){const a=await all(),pending=a.filter(p=>p.status!=='Concluída'),late=a.filter(isLate),week=a.filter(p=>p.birth&&daysToBirthday(p.birth)<=7);
 document.getElementById('totalPeople').textContent=a.length;document.getElementById('pendingCount').textContent=pending.length;
 document.getElementById('lateCount').textContent=late.length;document.getElementById('weekBirthdays').textContent=week.length;
 document.getElementById('latePreview').innerHTML=late.length?late.sort((x,y)=>x.returnDate.localeCompare(y.returnDate)).slice(0,5).map(p=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">Retorno era ${dateBR(p.returnDate)} · ${esc(p.demand||'Demanda não descrita')}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',returnMsg())">💬 Dar retorno no WhatsApp</button></div></div>`).join(''):'Nenhum retorno atrasado. 👏';
+renderContactToday(a);
 const upcoming=a.filter(p=>p.birth).sort((x,y)=>daysToBirthday(x.birth)-daysToBirthday(y.birth)).slice(0,5);
 document.getElementById('birthdayPreview').innerHTML=upcoming.length?upcoming.map(p=>`<div class="listitem"><strong>${esc(p.name)}</strong><div class="meta">${dateBR(p.birth)} · ${daysToBirthday(p.birth)===0?'🎂 Hoje!':'em '+daysToBirthday(p.birth)+' dia(s)'}</div>${daysToBirthday(p.birth)===0?`<div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',birthdayMsg())">🎂 Parabenizar no WhatsApp</button></div>`:''}</div>`).join(''):'Nenhum aniversário cadastrado.';
 const cats={};pending.forEach(p=>{const c=p.category||'Sem tipo';cats[c]=(cats[c]||0)+1});
@@ -292,8 +326,15 @@ el.innerHTML=data.length?data.map(r=>{const f=r.data;return `<div class="listite
 <div class="meta">📱 ${esc(f.whatsapp||'')} · 🏘️ ${esc(f.community||'')}</div>
 ${f.demand?`<div class="meta">“${esc(f.demand)}”</div>`:''}
 <div class="actions"><button class="primary smallbtn" onclick="acceptFicha('${r.id}')">✅ Aceitar no cadastro</button>
+<button class="whats smallbtn" onclick="welcomeFicha('${esc(f.whatsapp||f.phone||'')}','${esc(firstName(f.name||''))}')">👋 Boas-vindas</button>
 <button class="danger smallbtn" onclick="discardFicha('${r.id}')">Descartar</button></div></div>`}).join('')
 :'Nenhuma ficha nova por aqui.'}catch(e){el.textContent='Não consegui carregar as fichas agora.'}}
+
+function welcomeFicha(num,nome){let n=String(num||'').replace(/\D/g,'');if(n.length===10||n.length===11)n='55'+n;
+if(!n){alert('Ficha sem número.');return}
+const msg='Olá, '+nome+'! Sou Roberio Vieira. Recebi seu cadastro e quero te dar as boas-vindas. Conte comigo e com nossa equipe. 🤝';
+location.href='https://api.whatsapp.com/send?phone='+n+'&text='+encodeURIComponent(msg)}
+
 async function acceptFicha(id){const{data,error}=await sb.from('registrations').select('data').eq('id',id).single();
 if(error){alert('Não consegui aceitar agora.');return}
 const f=data.data;f.status='Pendente';await put(f);
