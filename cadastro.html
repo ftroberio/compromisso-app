@@ -41,7 +41,7 @@ btn.disabled=true;btn.textContent='Enviando...';
 const data={id:crypto.randomUUID(),name:document.getElementById('name').value.trim(),
 whatsapp:document.getElementById('whatsapp').value.trim(),phone:document.getElementById('whatsapp').value.trim(),
 birth:document.getElementById('birth').value,address:document.getElementById('address').value.trim(),
-community:document.getElementById('community').value.trim(),electoralZone:document.getElementById('electoralZone').value.trim(),section:document.getElementById('electoralSection').value.trim(),category:'Outro',demand:'',status:'Pendente',priority:'Normal',source:'Ficha pública',
+community:document.getElementById('community').value.trim(),electoralZone:document.getElementById('electoralZone').value.trim(),section:document.getElementById('electoralSection').value.trim(),category:'',demand:'',status:'Pendente',priority:'Normal',source:'Ficha pública',
 attendances:[{date:new Date().toLocaleDateString('pt-BR'),text:'Ficha enviada pela própria pessoa.'}]};
 const{error}=await sb.from('registrations').insert({id:data.id,data});
 if(error){msg.textContent='⚠️ Não consegui enviar. Confira a internet e tente de novo.';btn.disabled=false;btn.textContent='Enviar ficha';return}

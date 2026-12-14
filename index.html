@@ -289,7 +289,7 @@ if(!sb||!currentUser){el.textContent='Entre na sua conta para ver as fichas.';re
 try{const{data,error}=await sb.from('registrations').select('id,data,created_at').order('created_at',{ascending:false});
 if(error)throw error;
 el.innerHTML=data.length?data.map(r=>{const f=r.data;return `<div class="listitem"><strong>${esc(f.name||'Sem nome')}</strong>
-<div class="meta">📱 ${esc(f.whatsapp||'')} · 🏘️ ${esc(f.community||'')} · ${esc(f.category||'')}</div>
+<div class="meta">📱 ${esc(f.whatsapp||'')} · 🏘️ ${esc(f.community||'')}</div>
 ${f.demand?`<div class="meta">“${esc(f.demand)}”</div>`:''}
 <div class="actions"><button class="primary smallbtn" onclick="acceptFicha('${r.id}')">✅ Aceitar no cadastro</button>
 <button class="danger smallbtn" onclick="discardFicha('${r.id}')">Descartar</button></div></div>`}).join('')
