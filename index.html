@@ -76,6 +76,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 </div>
 <div class="card"><h2>📥 Fichas recebidas <span id="fichasBadge"></span></h2><p class="muted">Pessoas que preencheram a ficha pública pelo link. Aceite para entrar no cadastro oficial.</p><button class="secondary" onclick="ativarBalao()">🔔 Ativar balão de avisos no ícone</button><div id="fichasList" class="muted">Carregando...</div></div>
 <div class="card"><h2>☀️ Contato do dia</h2><p class="muted">Quem merece sua mensagem hoje: aniversário, retorno vencendo e quem você não fala há mais de 30 dias.</p><div id="contactToday" class="muted">Carregando...</div></div>
+<div class="card"><h2>🧊 Retomar contato</h2><p class="muted">Quem está há 60 dias ou mais sem contato com você. Um oi hoje mantém a pessoa perto.</p><div id="cooledList" class="muted">Carregando...</div></div>
 <div class="card"><h2>📣 Enviar para todos</h2>
 <p class="muted">Escreva a mensagem uma vez. Use <strong>{nome}</strong> para entrar o nome de cada pessoa. Depois é um toque por pessoa no WhatsApp.</p>
 <div class="field" style="margin-bottom:10px"><label>Mensagem</label><textarea id="broadcastMsg" rows="3" placeholder="Olá, {nome}! ..."></textarea></div>
@@ -132,6 +133,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <div class="field"><label for="zoneType">Zona de moradia</label><select id="zoneType"><option value="">Selecione</option><option>Urbana</option><option>Rural</option></select></div>
 <div class="field"><label for="electoralZone">Zona eleitoral</label><input id="electoralZone" inputmode="numeric"></div>
 <div class="field"><label for="section">Seção eleitoral</label><input id="section" inputmode="numeric"></div>
+<div class="field"><label for="referredBy">Indicado por</label><input id="referredBy" placeholder="Quem apresentou esta pessoa"></div>
 <div class="field"><label for="category">Tipo da demanda</label><select id="category"><option value="">Selecione</option><option>Saúde</option><option>Água</option><option>Estrada</option><option>Iluminação</option><option>Esporte</option><option>Cesta básica</option><option>Documento</option><option>Outro</option></select></div>
 <div class="field"><label for="priority">Prioridade</label><select id="priority"><option>Normal</option><option>Alta</option><option>Urgente</option></select></div>
 <div class="field full"><label for="demand">Demanda / necessidade apresentada</label><textarea id="demand" placeholder="Descreva o que a pessoa precisa. Evite dados sensíveis desnecessários."></textarea></div>
@@ -157,6 +159,8 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <div class="card"><h2>✔ Demandas concluídas por mês</h2><div id="reportMonths" class="muted"></div></div>
 <div class="card"><h2>📌 Pendentes por tipo</h2><div id="reportCategories" class="muted"></div></div>
 <div class="card"><h2>🏘️ Pessoas por comunidade</h2><div id="reportCommunities" class="muted"></div></div>
+<div class="card"><h2>🗳️ Pessoas por zona e seção</h2><p class="muted">Toque numa linha para ver quem são as pessoas daquela zona e seção.</p><div id="reportZones" class="muted"></div></div>
+<div class="card"><h2>🤝 Quem mais indica pessoas</h2><div id="reportReferrers" class="muted"></div></div>
 </section>
 
 <section id="backup" class="panel">
@@ -165,7 +169,7 @@ footer{padding:15px 3px;color:var(--muted);font-size:12px;text-align:center}
 <p id="backupMessage" class="muted"></p></div>
 <div class="card"><h3>Privacidade</h3><p class="muted">Este aplicativo guarda os dados localmente no navegador deste aparelho. Não há envio automático para servidor. Proteja o iPhone com código/Face ID e não compartilhe arquivos de backup sem autorização. Dados de zona e seção devem servir apenas à referência cadastral legítima, nunca para registrar preferência ou intenção de voto.</p></div>
 </section>
-<footer>COMPROMISSO · Com as pessoas. Sempre. · v20 balão dentro e fora</footer>
+<footer>COMPROMISSO · Com as pessoas. Sempre. · v21 zona, seção, retomada e indicações</footer>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -221,7 +225,7 @@ function firstName(n=''){return n.trim().split(/\s+/)[0]}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
 function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='people')renderPeople();if(id==='agenda')renderAgenda();if(id==='home'){renderHome();loadFichas()}if(id==='reports')renderReports();window.scrollTo(0,0)}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-const fields=['photo','name','phone','whatsapp','birth','address','community','zoneType','electoralZone','section','category','priority','demand','status','returnDate','history'];
+const fields=['photo','name','phone','whatsapp','birth','address','community','zoneType','electoralZone','section','referredBy','category','priority','demand','status','returnDate','history'];
 let currentAttendances=[];
 function renderAttendances(){const el=document.getElementById('attendanceList');el.innerHTML=currentAttendances.length?currentAttendances.map((a,i)=>`<div class="listitem"><strong>${esc(a.date)}</strong><div class="meta">${esc(a.text)}</div><div class="actions"><button class="danger smallbtn" type="button" onclick="removeAttendance(${i})">Remover</button></div></div>`).join(''):'Nenhum atendimento registrado.'}
 function removeAttendance(i){currentAttendances.splice(i,1);renderAttendances()}
@@ -253,10 +257,11 @@ function personCard(p){const late=isLate(p);return `<div class="listitem"><div c
 <div id="det-${p.id}" style="display:none"><div><span class="pill ${p.status==='Concluída'?'done':late?'late':'warn'}">${late?'⚠️ Atrasado':esc(p.status||'Pendente')}</span>${p.category?`<span class="pill cat">${esc(p.category)}</span>`:''}${p.priority&&p.priority!=='Normal'?`<span class="pill late">${esc(p.priority)}</span>`:''}${p.birth&&daysToBirthday(p.birth)<=7?`<span class="pill done">🎂 ${daysToBirthday(p.birth)===0?'Aniversário hoje':'Aniversário em '+daysToBirthday(p.birth)+' dia(s)'}</span>`:''}</div>
 <div class="meta">${esc(p.community||'Localidade não informada')}${p.age?' · '+p.age+' anos':''} · WhatsApp: ${esc(p.whatsapp||p.phone||'Não informado')}</div>
 <div class="meta">Zona: ${esc(p.electoralZone||'—')} · Seção: ${esc(p.section||'—')}${p.returnDate?' · Retorno: '+dateBR(p.returnDate):''}</div>
-<div class="meta">Demanda: ${esc(p.demand||'Não registrada')}</div></div>
+<div class="meta">Demanda: ${esc(p.demand||'Não registrada')}</div>${p.referredBy?`<div class="meta">Indicado por: ${esc(p.referredBy)}</div>`:''}</div>
 <div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}')">💬 WhatsApp</button>${p.phone||p.whatsapp?`<button class="secondary smallbtn" onclick="location.href='tel:${waNumber(p)}'">📞 Ligar</button>`:''}<button class="secondary smallbtn" onclick="editPerson('${p.id}')">Editar</button>${p.status!=='Concluída'?`<button class="secondary smallbtn" onclick="markDone('${p.id}')">✔ Concluir</button>`:''}<button class="danger smallbtn" onclick="deletePerson('${p.id}')">Excluir</button></div></div>`}
 
-let peopleMode='all';
+let peopleMode='all';let zoneFilter='';
+function goZoneSection(k){peopleMode='zone';zoneFilter=k;document.getElementById('filterStatus').value='';document.getElementById('filterCategory').value='';document.getElementById('searchPeople').value='';showTab('people')}
 function goPeople(mode){peopleMode=mode;
 document.getElementById('filterStatus').value='';
 document.getElementById('filterCategory').value='';
@@ -271,7 +276,7 @@ document.getElementById('searchPeople').value='';
 showTab('people')}
 
 async function renderPeople(){const q=norm(document.getElementById('searchPeople').value);const fs=document.getElementById('filterStatus').value;const fc=document.getElementById('filterCategory').value;
-const a=(await all()).filter(p=>norm([p.name,p.community,p.phone,p.whatsapp,p.demand,p.category].join(' ')).includes(q)&&(!fs||p.status===fs)&&(!fc||p.category===fc)&&(peopleMode!=='late'||isLate(p))&&(peopleMode!=='pending'||p.status!=='Concluída'))
+const a=(await all()).filter(p=>norm([p.name,p.community,p.phone,p.whatsapp,p.demand,p.category].join(' ')).includes(q)&&(!fs||p.status===fs)&&(!fc||p.category===fc)&&(peopleMode!=='late'||isLate(p))&&(peopleMode!=='pending'||p.status!=='Concluída')&&(peopleMode!=='zone'||('Zona '+(p.electoralZone||'não informada')+' · Seção '+(p.section||'não informada'))===zoneFilter))
 .sort((x,y)=>(isLate(y)-isLate(x))||x.name.localeCompare(y.name,'pt-BR'));
 const vm=document.getElementById('viewMode').value;
 if(!a.length){document.getElementById('peopleList').innerHTML='<div class="empty">Nenhuma pessoa encontrada.</div>'}
@@ -345,6 +350,8 @@ document.getElementById('latePreview').innerHTML=late.length?late.sort((x,y)=>x.
 renderContactToday(a);
 const upcoming=a.filter(p=>p.birth).sort((x,y)=>daysToBirthday(x.birth)-daysToBirthday(y.birth)).slice(0,5);
 document.getElementById('birthdayPreview').innerHTML=upcoming.length?upcoming.map(p=>`<div class="listitem"><strong style="cursor:pointer;color:var(--blue)" onclick="editPerson('${p.id}')">${esc(p.name)} ›</strong><div class="meta">${dateBR(p.birth)} · ${daysToBirthday(p.birth)===0?'🎂 Hoje!':'em '+daysToBirthday(p.birth)+' dia(s)'}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}',birthdayMsg());markBirthdaySeen('${p.id}')">🎂 Parabenizar no WhatsApp</button></div></div>`).join(''):'Nenhum aniversário cadastrado.';
+const cooled=a.filter(p=>daysSinceContact(p)>=60).sort((x,y)=>daysSinceContact(y)-daysSinceContact(x));
+document.getElementById('cooledList').innerHTML=cooled.length?cooled.slice(0,10).map(p=>`<div class="listitem"><strong style="cursor:pointer;color:var(--blue)" onclick="editPerson('${p.id}')">${esc(p.name)} ›</strong><div class="meta">🧊 ${daysSinceContact(p)>900?'Sem contato registrado':'Sem contato há '+daysSinceContact(p)+' dias'}${p.community?' · 🏘️ '+esc(p.community):''}</div><div class="actions"><button class="whats smallbtn" onclick="whats('${p.id}','Olá, {nome}! Sou Roberio Vieira. Passando para saber como você está e se precisa de alguma coisa. Conte comigo. 🙏')">📲 WhatsApp</button><button class="secondary smallbtn" onclick="markContacted('${p.id}')">✅ Já falei</button></div></div>`).join('')+(cooled.length>10?'<p class="muted">E mais '+(cooled.length-10)+' pessoa(s) esperando retomada.</p>':''):'🎉 Ninguém esfriou. Todo mundo com contato em dia.';
 const cats={};pending.forEach(p=>{const c=p.category||'Sem tipo';cats[c]=(cats[c]||0)+1});
 const entries=Object.entries(cats).sort((x,y)=>y[1]-x[1]);
 document.getElementById('categoryPreview').innerHTML=entries.length?entries.map(([c,n])=>`<span class="pill cat" style="cursor:pointer" onclick="goCategory('${esc(c)}')">${esc(c)}: ${n} ›</span>`).join(' '):'Nenhuma demanda pendente.'}
@@ -360,7 +367,11 @@ document.getElementById('reportMonths').innerHTML=bars(Object.entries(months).so
 const cats={};pending.forEach(p=>{const c=p.category||'Sem tipo';cats[c]=(cats[c]||0)+1});
 document.getElementById('reportCategories').innerHTML=bars(Object.entries(cats).sort((x,y)=>y[1]-x[1]),'goCategory');
 const comms={};a.forEach(p=>{const c=p.community||'Sem comunidade';comms[c]=(comms[c]||0)+1});
-document.getElementById('reportCommunities').innerHTML=bars(Object.entries(comms).sort((x,y)=>y[1]-x[1]).slice(0,10))}
+document.getElementById('reportCommunities').innerHTML=bars(Object.entries(comms).sort((x,y)=>y[1]-x[1]).slice(0,10));
+const zones={};a.forEach(p=>{const k='Zona '+(p.electoralZone||'não informada')+' · Seção '+(p.section||'não informada');zones[k]=(zones[k]||0)+1});
+document.getElementById('reportZones').innerHTML=bars(Object.entries(zones).sort((x,y)=>y[1]-x[1]),'goZoneSection');
+const refs={};a.forEach(p=>{if(p.referredBy)refs[p.referredBy]=(refs[p.referredBy]||0)+1});
+document.getElementById('reportReferrers').innerHTML=Object.keys(refs).length?bars(Object.entries(refs).sort((x,y)=>y[1]-x[1]).slice(0,10)):'Nenhuma indicação registrada ainda. Preencha o campo Indicado por nos cadastros.'}
 async function checkNotifications(){if(!('Notification' in window)||Notification.permission!=='granted')return;
 const key='compromisso-aviso-'+todayISO();if(localStorage.getItem(key))return;
 const a=await all();const b=a.filter(p=>p.birth&&daysToBirthday(p.birth)===0);const late=a.filter(isLate);
@@ -423,7 +434,7 @@ await sb.from('registrations').delete().eq('id',id);loadFichas()}
 async function refresh(){await renderHome();await renderPeople();if(document.getElementById('agenda').classList.contains('active'))await renderAgenda()}
 function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 document.getElementById('exportBtn').onclick=async()=>{const data={app:'Compromisso',version:2,exportedAt:new Date().toISOString(),people:await all()};download('backup-compromisso-'+todayISO()+'.json',JSON.stringify(data,null,2),'application/json');document.getElementById('backupMessage').textContent='Backup exportado. Guarde o arquivo em local seguro.'};
-document.getElementById('exportCsvBtn').onclick=async()=>{const a=await all();const cols=['name','phone','whatsapp','birth','age','community','zoneType','electoralZone','section','category','priority','demand','status','returnDate','history'];
+document.getElementById('exportCsvBtn').onclick=async()=>{const a=await all();const cols=['name','phone','whatsapp','birth','age','community','zoneType','electoralZone','section','referredBy','category','priority','demand','status','returnDate','history'];
 const csv='\uFEFF'+cols.join(';')+'\n'+a.map(p=>cols.map(c=>'"'+String(p[c]||'').replace(/"/g,'""')+'"').join(';')).join('\n');
 download('compromisso-'+todayISO()+'.csv',csv,'text/csv;charset=utf-8');document.getElementById('backupMessage').textContent='Planilha exportada. Abre no Excel ou Google Planilhas.'};
 document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
